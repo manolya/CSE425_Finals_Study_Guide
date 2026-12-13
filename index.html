@@ -1,0 +1,559 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"></head><body>
+<title>CSE425 Final Study Guide</title>
+<meta name="claude:search" content="A final-exam study guide for a university network-security course (CSE425), covering the whole syllabus from cryptography through the network layer. It revises Weeks 1-6 (security properties, AES and modes, hashes/MACs, public key, HTTP sessions, DNS, TLS 1.3) and fully covers Weeks 7-10 (TCP/UDP transport security, reconnaissance and scanning, and network-layer security: IP spoofing, BGP/RPKI, firewalls/NAT, botnets). It has a sticky section index, formula sheets, exam-trap callouts, and a collapsible practice-question bank with hidden answers. Also called a revision guide or exam cheat sheet.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,500..800&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: sticky section index on the left (wide screens), one reading column on the right; collapses to a single column with a fold-out index on phones. */
+:root{
+  --bg:#f5f7f8; --surface:#ffffff; --ink:#15212b; --muted:#566371; --line:#d6dde3;
+  --accent:#0a6b66; --accent-soft:#e0f0ee; --warn:#8f5400; --warn-soft:#fbefd9;
+  --code:#ecf0f2; --mark:#c9e7e3;
+  --f-display:"Archivo","Arial Narrow",system-ui,sans-serif;
+  --f-body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,"SFMono-Regular",Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#0e1417; --surface:#151d22; --ink:#e2e8ec; --muted:#9aa7b1; --line:#2a363e;
+  --accent:#55c4b9; --accent-soft:#123130; --warn:#efb35c; --warn-soft:#30250f;
+  --code:#1b252b; --mark:#1d4440; color-scheme:dark; } }
+:root[data-theme="dark"]{
+  --bg:#0e1417; --surface:#151d22; --ink:#e2e8ec; --muted:#9aa7b1; --line:#2a363e;
+  --accent:#55c4b9; --accent-soft:#123130; --warn:#efb35c; --warn-soft:#30250f;
+  --code:#1b252b; --mark:#1d4440; color-scheme:dark; }
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.6;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 64px}
+a{color:var(--accent)}
+a:focus-visible,summary:focus-visible,input:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:3px}
+
+.shell{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:250px minmax(0,1fr);gap:48px}
+@media (max-width:1000px){.shell{grid-template-columns:minmax(0,1fr);gap:0}}
+
+/* index */
+.toc{position:sticky;top:calc(env(safe-area-inset-top,0px) + 20px);align-self:start;max-height:calc(100vh - 40px);overflow:auto;padding-block:28px 20px;font-size:13.5px}
+.toc h2{font-family:var(--f-display);font-stretch:85%;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 10px}
+.toc ol{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+.toc a{display:flex;gap:8px;text-decoration:none;color:var(--ink);padding:5px 8px;border-radius:6px;line-height:1.35}
+.toc a:hover{background:var(--accent-soft)}
+.toc a.on{background:var(--accent-soft);color:var(--accent);font-weight:600}
+.toc .n{font-family:var(--f-mono);font-size:12px;color:var(--muted);min-width:18px}
+.toc a .tick{margin-left:auto;color:var(--accent);visibility:hidden}
+.toc a.studied .tick{visibility:visible}
+.toc-mobile{display:none}
+@media (max-width:1000px){
+  .toc{display:none}
+  .toc-mobile{display:block;margin:16px 0 0;border:1px solid var(--line);border-radius:10px;background:var(--surface);padding:10px 14px}
+  .toc-mobile summary{cursor:pointer;font-weight:600}
+  .toc-mobile ol{margin:8px 0 2px;padding-left:22px}
+  .toc-mobile li{margin:3px 0}
+}
+
+/* masthead */
+.mast{padding-block:44px 8px;border-bottom:2px solid var(--ink);margin-bottom:8px}
+.course{font-family:var(--f-mono);font-size:12.5px;color:var(--muted);letter-spacing:.02em}
+h1{font-family:var(--f-display);font-stretch:78%;font-weight:800;font-size:clamp(38px,6vw,60px);line-height:1;letter-spacing:-.01em;margin:10px 0 14px;text-wrap:balance}
+.lede{max-width:66ch;color:var(--muted);margin:0 0 18px}
+.scope{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 18px;padding:0;list-style:none}
+.scope li{font-family:var(--f-mono);font-size:12px;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:3px 10px}
+.scope li.out{border-style:dashed;color:var(--muted);text-decoration:line-through;text-decoration-color:var(--muted)}
+
+main{min-width:0;max-width:780px}
+.part{padding-top:36px;scroll-margin-top:12px}
+.part-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:8px 16px;border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:6px}
+.eyebrow{display:block;font-family:var(--f-mono);font-size:12px;color:var(--accent);letter-spacing:.04em;text-transform:uppercase}
+h2{font-family:var(--f-display);font-stretch:80%;font-weight:800;font-size:clamp(28px,4vw,38px);line-height:1.05;margin:4px 0 0;text-wrap:balance}
+h3{font-family:var(--f-display);font-stretch:90%;font-weight:700;font-size:21px;line-height:1.2;margin:30px 0 8px;scroll-margin-top:12px;text-wrap:balance}
+h3 .sn{font-family:var(--f-mono);font-weight:500;font-size:14px;color:var(--muted);margin-right:8px}
+h4{font-size:15px;font-weight:600;margin:20px 0 6px}
+p{margin:0 0 12px}
+ul,ol{margin:0 0 12px;padding-left:22px}
+li{margin:3px 0}
+.done{font-size:13px;color:var(--muted);display:inline-flex;gap:6px;align-items:center;cursor:pointer;user-select:none}
+.done input{accent-color:var(--accent);width:16px;height:16px}
+
+/* callouts */
+.key{border-left:3px solid var(--accent);background:var(--accent-soft);padding:10px 14px;border-radius:0 8px 8px 0;margin:14px 0;font-weight:500}
+.key::before{content:"Remember";display:block;font-family:var(--f-mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);font-weight:500;margin-bottom:2px}
+.trap{border:1px solid var(--warn);background:var(--warn-soft);padding:10px 14px;border-radius:8px;margin:14px 0}
+.trap::before{content:"Exam trap";display:block;font-family:var(--f-mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--warn);margin-bottom:2px}
+.note{border:1px dashed var(--muted);padding:10px 14px;border-radius:8px;margin:18px 0;color:var(--muted);font-size:14.5px}
+.note::before{content:"Note";display:block;font-family:var(--f-mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;margin-bottom:2px}
+.trap p:last-child,.key p:last-child,.note p:last-child{margin:0}
+.lab{border:1px dashed var(--line);background:var(--surface);padding:12px 16px;border-radius:8px;margin:16px 0}
+.lab::before{content:"Lab";display:block;font-family:var(--f-mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+.xref{font-family:var(--f-mono);font-size:.82em;text-decoration:none;background:var(--code);border:1px solid var(--line);border-radius:4px;padding:0 5px;white-space:nowrap}
+.xref:hover{border-color:var(--accent)}
+.t{font-family:var(--f-mono);font-size:.8em;font-weight:500;color:var(--accent);border:1px solid var(--accent);border-radius:4px;padding:0 4px;white-space:nowrap}
+
+code,.m{font-family:var(--f-mono);font-size:.88em;background:var(--code);padding:1px 5px;border-radius:4px}
+pre{font-family:var(--f-mono);font-size:13px;line-height:1.5;background:var(--code);border:1px solid var(--line);border-radius:8px;padding:12px 14px;overflow-x:auto;margin:10px 0 14px}
+.f{display:block;font-family:var(--f-mono);font-size:14.5px;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:10px 14px;margin:10px 0;overflow-x:auto;white-space:nowrap}
+
+/* tables */
+.tw{overflow-x:auto;margin:10px 0 16px;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:14px;line-height:1.45}
+th,td{text-align:left;vertical-align:top;padding:8px 10px;border-bottom:1px solid var(--line)}
+th{font-weight:600;background:var(--code);white-space:nowrap}
+tr:last-child td{border-bottom:0}
+td.c{text-align:center;font-family:var(--f-mono)}
+.yes{color:var(--accent);font-weight:600}
+.no{color:var(--warn);font-weight:600}
+.num{font-variant-numeric:tabular-nums}
+
+/* diagrams */
+figure{margin:14px 0 18px}
+.dg{overflow-x:auto;border:1px solid var(--line);border-radius:8px;background:var(--surface);padding:10px}
+.dg svg{display:block;min-width:560px;width:100%;height:auto}
+figcaption{font-size:13px;color:var(--muted);margin-top:6px}
+.d-life{stroke:var(--line);stroke-width:2;fill:none}
+.d-box{fill:var(--code);stroke:var(--line);stroke-width:1}
+.d-eve{fill:var(--warn-soft);stroke:var(--warn);stroke-width:1}
+.d-arrow{stroke:var(--ink);stroke-width:1.5;fill:none}
+.d-arrow.acc{stroke:var(--accent)}
+.d-arrow.warn{stroke:var(--warn)}
+.d-arrow.dash{stroke-dasharray:5 4}
+.d-head{fill:var(--ink)} .d-head.acc{fill:var(--accent)} .d-head.warn{fill:var(--warn)}
+.d-t{fill:var(--ink);font-family:var(--f-body);font-size:13px}
+.d-tb{fill:var(--ink);font-family:var(--f-body);font-size:14px;font-weight:600}
+.d-tm{fill:var(--muted);font-family:var(--f-mono);font-size:11.5px}
+.d-ta{fill:var(--accent);font-family:var(--f-mono);font-size:11.5px}
+.d-tw{fill:var(--warn);font-family:var(--f-mono);font-size:11.5px}
+.d-band{fill:var(--accent-soft)}
+
+/* practice */
+details.q{border:1px solid var(--line);border-radius:8px;background:var(--surface);margin:8px 0;padding:0}
+details.q summary{cursor:pointer;padding:10px 14px 10px 34px;list-style:none;position:relative}
+details.q summary::-webkit-details-marker{display:none}
+details.q summary::before{content:"+";position:absolute;left:14px;top:10px;font-family:var(--f-mono);color:var(--accent);font-weight:600}
+details.q[open] summary::before{content:"−"}
+details.q .a{padding:0 14px 12px 34px;border-top:1px solid var(--line);padding-top:10px}
+.qtools{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 4px}
+button{font:inherit;font-size:13.5px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:6px;padding:6px 12px;cursor:pointer}
+button:hover{border-color:var(--accent)}
+.wk{font-family:var(--f-mono);font-size:11.5px;color:var(--muted);white-space:nowrap}
+.blank{border-bottom:1px solid var(--muted);display:inline-block;min-width:60px}
+
+@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+</style>
+
+<div class="shell">
+<nav class="toc" aria-label="Sections">
+  <h2>Sections</h2>
+  <ol id="tocList">
+    <li><a href="#s0"><span class="n">0</span>Start here<span class="tick">✓</span></a></li>
+    <li><a href="#s1"><span class="n">1</span>Foundations<span class="tick">✓</span></a></li>
+    <li><a href="#s2"><span class="n">2</span>Symmetric crypto<span class="tick">✓</span></a></li>
+    <li><a href="#s3"><span class="n">3</span>Integrity &amp; public key<span class="tick">✓</span></a></li>
+    <li><a href="#s4"><span class="n">4</span>HTTP &amp; sessions<span class="tick">✓</span></a></li>
+    <li><a href="#s5"><span class="n">5</span>DNS<span class="tick">✓</span></a></li>
+    <li><a href="#s6"><span class="n">6</span>TLS 1.3<span class="tick">✓</span></a></li>
+    <li><a href="#s7"><span class="n">7</span>Transport: TCP &amp; UDP<span class="tick">✓</span></a></li>
+    <li><a href="#s8"><span class="n">8</span>Recon &amp; scanning<span class="tick">✓</span></a></li>
+    <li><a href="#s9"><span class="n">9</span>Network layer<span class="tick">✓</span></a></li>
+    <li><a href="#s10"><span class="n">10</span>Formula sheet<span class="tick">✓</span></a></li>
+    <li><a href="#s11"><span class="n">11</span>Practice questions<span class="tick">✓</span></a></li>
+  </ol>
+</nav>
+
+<main>
+<header class="mast">
+  <div class="course">CSE425 Network Security · Akdeniz University · Dr. Manolya Atalay</div>
+  <h1>Final Exam Study Guide</h1>
+  <p class="lede">The whole course in one pass — Weeks 1–10. The crypto half (Weeks 1–6) is a compact revision of mechanisms and traps; the network half (Weeks 7–10) is covered in full because it is new since the midterm. Every section ends with cross-links, and §11 is a fresh question bank — <em>different questions from the midterm study guide</em> — with answers hidden until you open them. Tick “studied” to track progress in this browser.</p>
+  <ul class="scope" aria-label="Decks covered">
+    <li>W1 foundations</li><li>W2 symmetric</li><li>W3 integrity + PK</li><li>W4 HTTP/sessions</li><li>W5 DNS</li><li>W6 TLS 1.3</li><li>W7 TCP/UDP</li><li>W8 recon/scanning</li><li>W10 network layer</li>
+  </ul>
+  <details class="toc-mobile"><summary>Sections</summary>
+    <ol>
+      <li><a href="#s0">Start here</a></li><li><a href="#s1">Foundations</a></li><li><a href="#s2">Symmetric crypto</a></li><li><a href="#s3">Integrity &amp; public key</a></li><li><a href="#s4">HTTP &amp; sessions</a></li><li><a href="#s5">DNS</a></li><li><a href="#s6">TLS 1.3</a></li><li><a href="#s7">Transport: TCP &amp; UDP</a></li><li><a href="#s8">Recon &amp; scanning</a></li><li><a href="#s9">Network layer</a></li><li><a href="#s10">Formula sheet</a></li><li><a href="#s11">Practice questions</a></li>
+    </ol>
+  </details>
+</header>
+
+<!-- ============ 0 ============ -->
+<section class="part" id="s0">
+  <div class="part-head"><div><span class="eyebrow">Read first · 5 minutes</span><h2>Start here</h2></div>
+  <label class="done"><input type="checkbox" id="done-s0" data-sec="s0"> studied</label></div>
+
+  <h3 id="s0-1"><span class="sn">0.1</span>The answer formula</h3>
+  <p>“Secure” is not a complete sentence. Every strong exam answer names four things:</p>
+  <span class="f">security claim = property + asset + adversary model + assumptions</span>
+  <p>For attack scenarios, use the five-part pattern: <b>asset → required property → attacker position → attacker behaviour → consequence</b>. Say “the mode/parameter/protocol was misused” rather than “AES is broken” when that is what happened. In the network half the same discipline applies: name <b>where the attacker sits</b> (on-path / off-path / endpoint) and <b>which property breaks</b> (usually integrity or availability) before naming a defence.</p>
+
+  <h3 id="s0-2"><span class="sn">0.2</span>Lessons that repeat every week</h3>
+  <p>Most exam questions are one of these lessons in a new protocol. They are tagged <span class="t">T1</span>–<span class="t">T9</span> throughout.</p>
+  <div class="tw"><table>
+    <tr><th>Tag</th><th>Lesson</th><th>Where it shows up</th></tr>
+    <tr><td><span class="t">T1</span></td><td>A security claim needs property + asset + adversary + assumptions.</td><td>W1 everywhere; every case study</td></tr>
+    <tr><td><span class="t">T2</span></td><td>Properties are independent, but one failure can cascade into another.</td><td>W4 cookie leak → hijack; W7 forged RST kills availability under live TLS</td></tr>
+    <tr><td><span class="t">T3</span></td><td>A secure primitive does not imply a secure construction or protocol.</td><td>W2 ECB; W3 raw DH; W6 CBC; W7 TCP checksum ≠ auth</td></tr>
+    <tr><td><span class="t">T4</span></td><td>Encryption without peer authentication = a private talk with the wrong person.</td><td>W3 DH MITM; W6 CertificateVerify; W9 BGP-hijacked TLS cert</td></tr>
+    <tr><td><span class="t">T5</span></td><td>Uniqueness and unpredictability (keys, nonces, IVs, tokens, ISNs, TXIDs) are security requirements.</td><td>W2 nonce reuse; W5 TXID+port; W7 ISN prediction</td></tr>
+    <tr><td><span class="t">T6</span></td><td>Protecting the channel is not protecting the data, and neither fixes the application or the infrastructure.</td><td>W6 TLS vs app bugs; W9 TLS vs route hijack</td></tr>
+    <tr><td><span class="t">T7</span></td><td>Something hard to guess is not authentication.</td><td>W5 TXID; W7 sequence numbers; W9 NAT “hiding” hosts</td></tr>
+    <tr><td><span class="t">T8</span></td><td>Plausible transport/network state ≠ cryptographic proof of identity.</td><td>W7 5-tuple + SEQ checks; W8 port states; W9 IP header fields</td></tr>
+    <tr><td><span class="t">T9</span></td><td>Receivers that act on unauthenticated control messages get abused; fixes validate, rate-limit, or ignore.</td><td>W7 RST/SYN; W9 ICMP redirect, BGP UPDATE</td></tr>
+  </table></div>
+</section>
+
+<!-- ============ 1 ============ -->
+<section class="part" id="s1">
+  <div class="part-head"><div><span class="eyebrow">Week 1 · revision</span><h2>1 · Foundations</h2></div>
+  <label class="done"><input type="checkbox" id="done-s1" data-sec="s1"> studied</label></div>
+
+  <h3 id="s1-1"><span class="sn">1.1</span>Properties, STRIDE, attacker model</h3>
+  <p>A property always belongs to an <b>asset</b> — “integrity of <em>what</em>”. The six properties map to STRIDE threats:</p>
+  <div class="tw"><table>
+    <tr><th>Property</th><th>Answers</th><th>Violation</th><th>STRIDE</th></tr>
+    <tr><td>Confidentiality</td><td>Who can learn it?</td><td>Sniff a plaintext login</td><td>Information disclosure</td></tr>
+    <tr><td>Integrity</td><td>Changed undetected?</td><td><code>100 TL→BOB</code> → <code>900→EVE</code></td><td>Tampering</td></tr>
+    <tr><td>Availability</td><td>Reachable when needed?</td><td>DDoS, SYN flood</td><td>Denial of service</td></tr>
+    <tr><td>Authentication</td><td>Who is this / who made this?</td><td>Impersonate the bank</td><td>Spoofing</td></tr>
+    <tr><td>Authorization</td><td>Allowed to do what?</td><td>Student gains admin</td><td>Elevation of privilege</td></tr>
+    <tr><td>Non-repudiation</td><td>Can they later deny it?</td><td>Deny dropping a course</td><td>Repudiation</td></tr>
+  </table></div>
+  <ul>
+    <li><b>Entity</b> authentication (who is here now) vs <b>data-origin</b> authentication (who produced this object). Talking to Bob does not prove Bob wrote every later message.</li>
+    <li><b>Authentication ≠ authorization</b>; a valid identity can still exceed its permissions.</li>
+    <li>A <b>MAC cannot give non-repudiation</b> (shared key); a signature can.</li>
+  </ul>
+  <h3 id="s1-2"><span class="sn">1.2</span>Position × behaviour, Dolev–Yao vs computational</h3>
+  <p><b>Position</b> (on-path / off-path / endpoint) and <b>behaviour</b> (passive / active) are separate axes <span class="t">T8</span>. The Week 1 sniffer is <b>passive on-path</b>.</p>
+  <ul>
+    <li><b>Dolev–Yao</b>: perfect crypto, fully hostile network (read, block, delay, reorder, replay, inject, modify, impersonate). Finds <b>protocol logic flaws</b> — e.g. replay — without breaking AES <span class="t">T3</span>.</li>
+    <li><b>Computational</b>: efficient attacker = PPT; security = no non-negligible <code>Adv = |Pr[b′=b] − 1/2|</code>. <code>2^−λ</code> is negligible; <code>1/λ</code> is not.</li>
+  </ul>
+</section>
+
+<!-- ============ 2 ============ -->
+<section class="part" id="s2">
+  <div class="part-head"><div><span class="eyebrow">Week 2 · revision</span><h2>2 · Symmetric crypto</h2></div>
+  <label class="done"><input type="checkbox" id="done-s2" data-sec="s2"> studied</label></div>
+
+  <h3 id="s2-1"><span class="sn">2.1</span>AES and perfect secrecy</h3>
+  <ul>
+    <li>AES block = <b>128 bits = 16 bytes</b>, always; a <b>PRP</b> under a fixed key. Rounds: <b>10 / 12 / 14</b> for AES-128 / 192 / 256. Round steps: SubBytes (confusion), ShiftRows + MixColumns (diffusion), AddRoundKey; MixColumns omitted in the last round.</li>
+    <li><b>OTP perfect secrecy</b> <code>Pr[M=m|C=c]=Pr[M=m]</code> needs a key that is random, ≥ message length, secret, and <b>never reused</b>. Reuse: <code>C₁⊕C₂ = M₁⊕M₂</code> <span class="t">T5</span>.</li>
+  </ul>
+  <h3 id="s2-2"><span class="sn">2.2</span>Modes</h3>
+  <div class="tw"><table>
+    <tr><th>Mode</th><th>Core</th><th>Pitfall</th><th>Integrity?</th></tr>
+    <tr><td>ECB</td><td><code>Cᵢ=E_K(Pᵢ)</code></td><td>Equal blocks leak (the image)</td><td class="c no">No</td></tr>
+    <tr><td>CBC</td><td><code>Cᵢ=E_K(Pᵢ⊕Cᵢ₋₁)</code>, <code>C₁=E_K(P₁⊕IV)</code></td><td>Predictable IV; padding oracle</td><td class="c no">No</td></tr>
+    <tr><td>CTR</td><td><code>Cᵢ=Pᵢ⊕E_K(N‖i)</code></td><td>Nonce reuse → OTP failure</td><td class="c no">No</td></tr>
+    <tr><td>GCM/AEAD</td><td>CTR-like + tag over ct + AD</td><td>Nonce misuse; ignored tag</td><td class="c yes">Yes*</td></tr>
+  </table></div>
+  <p class="key">Security = AES + mode + parameter management. All of ECB/CBC/CTR are malleable; only AEAD authenticates, and only if you verify the tag <em>before</em> using plaintext.</p>
+  <div class="trap"><p>IV/nonce are usually public but <b>not arbitrary</b>: CBC needs an unpredictable IV, CTR/GCM need a unique nonce per key. “Public” ≠ “secret password”.</p></div>
+</section>
+
+<!-- ============ 3 ============ -->
+<section class="part" id="s3">
+  <div class="part-head"><div><span class="eyebrow">Week 3 · revision</span><h2>3 · Integrity &amp; public key</h2></div>
+  <label class="done"><input type="checkbox" id="done-s3" data-sec="s3"> studied</label></div>
+
+  <h3 id="s3-1"><span class="sn">3.1</span>Hashes, MACs, signatures</h3>
+  <div class="tw"><table>
+    <tr><th>Goal</th><th>Given</th><th>Generic work</th></tr>
+    <tr><td>Preimage</td><td>digest h</td><td class="num">≈ 2ⁿ</td></tr>
+    <tr><td>Second preimage</td><td>message m</td><td class="num">≈ 2ⁿ</td></tr>
+    <tr><td>Collision</td><td>nothing fixed</td><td class="num">≈ 2ⁿᐟ² (birthday)</td></tr>
+  </table></div>
+  <ul>
+    <li>A 256-bit hash has ≈ <b>2¹²⁸</b> collision resistance, not 2²⁵⁶ <span class="t">T3</span>.</li>
+    <li>A plain hash <b>does not authenticate</b> (public algorithm). A <b>MAC/HMAC</b> <code>H((K′⊕opad)‖H((K′⊕ipad)‖m))</code> gives integrity + shared-key origin; it resists length extension because the visible tag is an outer hash, not the raw Merkle–Damgård state of <code>H(K‖m)</code>.</li>
+    <li><b>Signature</b> = integrity + origin + public verifiability; a <b>certificate</b> binds identity ↔ key via a CA signature.</li>
+  </ul>
+  <h3 id="s3-2"><span class="sn">3.2</span>RSA, DH, forward secrecy, CSPRNG</h3>
+  <ul>
+    <li>Textbook RSA <code>c=mᵉ mod n</code>, DH <code>A=gᵃ, B=gᵇ, K=gᵃᵇ</code>. Raw DH has <b>no authentication</b> → MITM <span class="t">T4</span>; fix = sign the transcript (TLS) or pin host keys (SSH <code>known_hosts</code>).</li>
+    <li><b>Ephemeral (EC)DHE</b> → forward secrecy: per-session secrets erased, so a later long-term-key theft can't decrypt recorded traffic. It does <em>not</em> help if keys leak <em>during</em> the session (Heartbleed).</li>
+    <li>Keys/nonces/tokens need a <b>CSPRNG</b>; the Debian OpenSSL entropy bug made keys enumerable <span class="t">T5</span>.</li>
+  </ul>
+</section>
+
+<!-- ============ 4 ============ -->
+<section class="part" id="s4">
+  <div class="part-head"><div><span class="eyebrow">Week 4 · revision</span><h2>4 · HTTP &amp; sessions</h2></div>
+  <label class="done"><input type="checkbox" id="done-s4" data-sec="s4"> studied</label></div>
+  <ul>
+    <li>HTTP is stateless; sessions are rebuilt with a <b>cookie / bearer token</b>. Possession = identity, so a leaked token <b>is</b> the session <span class="t">T7</span>. A confidentiality failure (reading the cookie) cascades into an authentication failure (replaying it) <span class="t">T2</span>.</li>
+    <li><b>POST</b> does not protect data — only TLS hides the body. Cookie flags: <b>Secure</b> (HTTPS-only), <b>HttpOnly</b> (no <code>document.cookie</code>), <b>SameSite</b> (CSRF). None fixes XSS/SQLi or authorization bugs <span class="t">T6</span>.</li>
+    <li><b>Session fixation</b>: victim is pinned to an attacker-known ID before login → issue a fresh token after login and privilege change.</li>
+  </ul>
+</section>
+
+<!-- ============ 5 ============ -->
+<section class="part" id="s5">
+  <div class="part-head"><div><span class="eyebrow">Week 5 · revision</span><h2>5 · DNS</h2></div>
+  <label class="done"><input type="checkbox" id="done-s5" data-sec="s5"> studied</label></div>
+  <ul>
+    <li>A resolver caches and serves answers for a TTL. Classic DNS accepts any reply that matches <b>source port + server address + 16-bit TXID + question</b>, first match wins — <b>consistency, not authenticity</b> <span class="t">T7</span>.</li>
+    <li><b>Off-path poisoning</b>: guess TXID (+port) and race the real reply. Blind odds <code>P ≈ q/2³²</code> with port randomisation (vs <code>1/2¹⁶</code> TXID-only). <b>Kaminsky</b>: random subdomains → unlimited races; the payload is a forged <b>NS</b> delegation.</li>
+    <li>Defences stack: port+TXID entropy (probabilistic, off-path only) → <b>bailiwick</b> checking (drop out-of-zone records) → <b>DNSSEC</b> (signed RRsets, chain to root; categorical — a forged answer has no valid signature → <code>SERVFAIL</code>). DNSSEC authenticates, it does not encrypt; <b>DoT/DoH</b> encrypt the pipe but don't prove the answer <span class="t">T6</span>.</li>
+  </ul>
+</section>
+
+<!-- ============ 6 ============ -->
+<section class="part" id="s6">
+  <div class="part-head"><div><span class="eyebrow">Week 6 · revision</span><h2>6 · TLS 1.3</h2></div>
+  <label class="done"><input type="checkbox" id="done-s6" data-sec="s6"> studied</label></div>
+  <ul>
+    <li><b>Record layer</b>: AEAD per record, plaintext ≤ 2¹⁴ B, 5-byte header, 16-byte GCM tag, 96-bit nonce. The sequence number is never sent; <code>nonce = IV ⊕ seq</code>, so a reordered/replayed/deleted record decrypts under the wrong nonce and fails the tag <span class="t">T5</span>.</li>
+    <li><b>Handshake (1-RTT)</b>: ClientHello/ServerHello plaintext → both derive (EC)DHE handshake keys → EncryptedExtensions, Certificate, <b>CertificateVerify</b> (signs transcript hash — proof of possession, defeats raw-DH MITM <span class="t">T4</span>), <b>Finished</b> (HMAC over transcript — key confirmation + negotiation integrity).</li>
+    <li>Suite = <b>AEAD + hash only</b>. CBC removed (padding oracles: Lucky13/POODLE). <b>SNI</b> plaintext unless <b>ECH</b>. TLS gives confidentiality/integrity/server-auth/FS but not app security, endpoint safety, or metadata hiding <span class="t">T6</span>.</li>
+  </ul>
+</section>
+
+<!-- ============ 7 ============ -->
+<section class="part" id="s7">
+  <div class="part-head"><div><span class="eyebrow">Week 7 · transport security</span><h2>7 · Transport: TCP &amp; UDP</h2></div>
+  <label class="done"><input type="checkbox" id="done-s7" data-sec="s7"> studied</label></div>
+  <p>The transport layer keeps <b>state</b> (who is talking, what byte comes next) and <b>allocates resources</b> while waiting for peers. Both are attack surface — and none of TCP's checks are cryptographic <span class="t">T8</span>.</p>
+
+  <h3 id="s7-1"><span class="sn">7.1</span>Connection identity and sequence space</h3>
+  <ul>
+    <li>A TCP connection is the <b>5-tuple</b>: protocol + src IP + src port + dst IP + dst port. A forged packet must match all five <em>plus</em> the current counters to be accepted.</li>
+    <li>Sequence numbers count <b>bytes, not packets</b>, 32-bit, wrap mod 2³². <b>SYN and FIN each consume one</b> sequence number. ACK = “next byte I expect” = last byte received + 1.</li>
+    <li>The <b>receive window</b> is a moving acceptable region <code>[RCV.NXT, RCV.NXT+W−1]</code>; a blind injector only needs to land <em>inside</em> it.</li>
+  </ul>
+  <div class="trap"><p>The TCP <b>checksum detects accidental corruption, not forgery</b>; sequence numbers are <b>observable, not secret</b> <span class="t">T7</span>. “Plausible state” is not identity — that is what TLS/TCP-AO/QUIC add.</p></div>
+
+  <h3 id="s7-2"><span class="sn">7.2</span>Blind injection math</h3>
+  <span class="f">p = (1 / #ports) × (W / 2³²)   ·   expected guesses = 1/p   ·   P(≥1 in q) = 1 − (1−p)^q ≈ pq</span>
+  <div class="tw"><table>
+    <tr><th>What must be guessed</th><th>p</th><th>Expected guesses</th></tr>
+    <tr><td>One exact SEQ (tuple known)</td><td class="num">1/2³²</td><td class="num">≈ 4.3 B</td></tr>
+    <tr><td>Any SEQ in a 2¹⁶ window</td><td class="num">2¹⁶/2³² = 1/2¹⁶</td><td class="num">65,536</td></tr>
+    <tr><td>2¹⁶ window + one of 2¹⁴ ports</td><td class="num">1/2³⁰</td><td class="num">≈ 1.07 B</td></tr>
+    <tr><td>Exact RST (RFC 5961) + 2¹⁴ ports</td><td class="num">1/2⁴⁶</td><td class="num">≈ 70 T</td></tr>
+  </table></div>
+  <ul>
+    <li>A bigger window makes blind injection <em>easier</em>; random client ports and unpredictable <b>ISNs</b> (timer + keyed hash of the tuple, RFC 6528) make it harder.</li>
+    <li><b>RST handling (RFC 5961)</b>: exact <code>RCV.NXT</code> → reset; in-window-but-not-exact → <b>challenge ACK</b> (an ACK with no new data); outside window → drop. This shrinks the useful guess region from W to 1.</li>
+  </ul>
+
+  <h3 id="s7-3"><span class="sn">7.3</span>Attacks and the property each hits</h3>
+  <div class="tw"><table>
+    <tr><th>Attack</th><th>Position</th><th>Property</th><th>Defence</th></tr>
+    <tr><td>Blind data injection</td><td>off-path (guess)</td><td>Integrity</td><td>random ports/ISNs; TLS</td></tr>
+    <tr><td>On-path injection / RST</td><td>on-path (reads numbers)</td><td>Integrity / availability</td><td>TLS, TCP-AO, QUIC</td></tr>
+    <tr><td>Blind RST</td><td>off-path</td><td>Availability</td><td>RFC 5961 exact + challenge ACK</td></tr>
+    <tr><td>SYN flood</td><td>anywhere</td><td>Availability</td><td>SYN cookies; upstream filtering</td></tr>
+    <tr><td>UDP reflection / amplification</td><td>anywhere</td><td>Availability (of a third party)</td><td>validate, limit replies, BCP 38</td></tr>
+  </table></div>
+  <ul>
+    <li><b>Forged RST</b> destroys availability without reading any plaintext — so <b>TLS cannot prevent it</b> (TCP handles the RST below TLS) <span class="t">T2</span>.</li>
+    <li><b>SYN flood</b> = half-open state exhaustion: attacker sends one small SYN, server allocates state + timers. <b>SYN cookies</b> encode the connection into the ISN (keyed hash of tuple + time + secret) so <b>no state is kept until the final ACK</b> — but they protect only the backlog table, not the link bandwidth or CPU.</li>
+  </ul>
+
+  <h3 id="s7-4"><span class="sn">7.4</span>UDP: reflection and amplification</h3>
+  <span class="f">A = response bytes ÷ request bytes    victim traffic ≈ attacker traffic × A</span>
+  <ul>
+    <li><b>Reflection</b>: spoof the victim's source so a server answers the victim, who never asked. <b>Amplification</b>: the reply is much larger than the request. Both need a <b>spoofable source</b> + a UDP service that answers big (DNS ~28–54×, NTP monlist 557×, memcached up to ~51,000×).</li>
+    <li>App defences: prove reachability before a big reply, authenticate, cap response size, rate-limit. Network defence: <b>BCP 38 ingress filtering</b> — drop packets whose source couldn't come from that edge (proves plausibility, not identity).</li>
+  </ul>
+  <div class="lab"><p><b>Lab bridge.</b> Observe SEQ/ACK state in a capture → inject an RST and watch the connection drop → flood SYNs and measure the SYN-RECEIVED backlog → enable SYN cookies and watch the table stop filling. Use <code>tcp.flags.syn==1 &amp;&amp; tcp.flags.ack==0</code> in Wireshark.</p></div>
+</section>
+
+<!-- ============ 8 ============ -->
+<section class="part" id="s8">
+  <div class="part-head"><div><span class="eyebrow">Week 8 · reconnaissance</span><h2>8 · Recon &amp; scanning</h2></div>
+  <label class="done"><input type="checkbox" id="done-s8" data-sec="s8"> studied</label></div>
+  <p>Scanning is <b>active reconnaissance</b>: the target sees the probes even when no exploit follows. A scanner never sees the port — it reads the <b>reply</b> and infers a state <span class="t">T8</span>.</p>
+
+  <h3 id="s8-1"><span class="sn">8.1</span>Reading the replies</h3>
+  <div class="tw"><table>
+    <tr><th>Probe</th><th>Reply</th><th>State</th></tr>
+    <tr><td>TCP SYN</td><td>SYN/ACK</td><td class="yes">open</td></tr>
+    <tr><td>TCP SYN</td><td>RST</td><td>closed (host up, nothing listening)</td></tr>
+    <tr><td>TCP SYN</td><td>silence / ICMP unreachable</td><td class="no">filtered</td></tr>
+    <tr><td>UDP</td><td>data</td><td class="yes">open</td></tr>
+    <tr><td>UDP</td><td>ICMP port unreachable (type 3 code 3)</td><td>closed</td></tr>
+    <tr><td>UDP</td><td>silence</td><td>open|filtered (can't tell)</td></tr>
+  </table></div>
+  <ul>
+    <li><b>Retry before calling silence “filtered”</b> — one lost packet is not a firewall. ICMP type 3: code 3 = port unreachable, code 13 = administratively prohibited.</li>
+    <li><b>Connect scan (-sT)</b>: OS completes the handshake (no privilege, but appears in app logs). <b>SYN scan (-sS)</b>: raw packets, SYN→SYN/ACK→RST, no completed connection (needs privilege, lighter app footprint). <b>UDP (-sU)</b>: slow and ambiguous — silence costs the whole timeout.</li>
+  </ul>
+
+  <h3 id="s8-2"><span class="sn">8.2</span>Fingerprinting, timing, detection</h3>
+  <ul>
+    <li><b>Banner / -sV</b>: version detection matches probes against a signature DB; a trailing <code>?</code> or the bare service name is a <em>guess from the port number</em>, not evidence. <b>-O</b> OS detection compares stack behaviour; needs an open <em>and</em> a closed port, and NAT/proxies/VMs distort it.</li>
+    <li>Scan time ≈ <code>ports × effective wait ÷ useful parallelism</code>; answered ports cost ~1 RTT, silent ports cost the full timeout × retries. More workers help only while <em>your waiting</em> is the bottleneck (UDP closed ports are capped by the target's ICMP rate limit).</li>
+    <li>Scapy half-open: <code>flags &amp; 0x12 == 0x12</code> → SYN/ACK (open); <code>flags &amp; 0x04</code> → RST (closed). Flag bits: FIN 0x01, SYN 0x02, RST 0x04, PSH 0x08, ACK 0x10.</li>
+    <li>Defenders see <b>shape, not intent</b>: <b>vertical</b> (one host, many ports), <b>horizontal</b> (one port, many hosts), <b>block</b> (both). Correlate volume, host/port diversity, low handshake-completion ratio, regularity — and check the source against an authorised-scanner allowlist.</li>
+  </ul>
+  <div class="trap"><p>Same packets, different legality: a scan is only acceptable on systems you own or have written permission to test. Vulnerability scanners, monitoring, and load-balancer health checks all look like scans — the real question is whether the source is <b>authorised and in scope</b>.</p></div>
+</section>
+
+<!-- ============ 9 ============ -->
+<section class="part" id="s9">
+  <div class="part-head"><div><span class="eyebrow">Week 10 · network layer</span><h2>9 · Network-layer security</h2></div>
+  <label class="done"><input type="checkbox" id="done-s9" data-sec="s9"> studied</label></div>
+  <p>Four areas: what the <b>IP header</b> lets an attacker fake, how <b>routes</b> are hijacked and checked, <b>firewalls/NAT</b> as reference monitors, and the <b>botnets</b> that send the floods.</p>
+
+  <h3 id="s9-1"><span class="sn">9.1</span>Packets: spoofing, fragments, ICMP</h3>
+  <ul>
+    <li>The sender writes every IP field; nothing checks the <b>source address</b> → spoofing. Spoofing enables one-way attacks (floods, reflection, blind RST) but the attacker is <b>blind to replies</b> and can't complete a TCP handshake (random ISN). One <b>anti-spoofing filter</b> at the attacker's edge stops it — but the incentive is backwards (the filtering network pays, everyone benefits), so one gap is enough.</li>
+    <li>Anti-spoofing: <b>BCP 38</b> ingress filtering (customer edge), <b>strict uRPF</b> (single-homed), <b>feasible-path uRPF</b> (multihomed — strict mode breaks multihoming), loose uRPF (transit, bogons only), egress filtering.</li>
+    <li><b>Fragmentation</b>: ID groups fragments; offset is in <b>8-byte units</b>; all but the last carry a multiple of 8 data bytes; MF=1 except the last. Reassembly trusts the sender's offsets → <b>tiny-fragment</b> and <b>overlapping-fragment</b> tricks fool stateless filters and IDS; <b>teardrop</b>/<b>ping-of-death</b> crash old stacks. Fix: reassemble before filtering; drop overlaps (IPv6 RFC 5722).</li>
+    <li><b>ICMP</b> is trusted without checks <span class="t">T9</span>: forged “unreachable” resets TCP; <b>redirect</b> reroutes a victim; <b>smurf</b> floods via broadcast. Never “block all ICMP” — allow <b>fragmentation-needed / Packet Too Big</b> or PMTUD breaks (the black-hole: small packets pass, big ones vanish, the page hangs).</li>
+  </ul>
+
+  <h3 id="s9-2"><span class="sn">9.2</span>Paths: BGP hijacks and RPKI</h3>
+  <p>BGP routers accept what neighbours announce. It lacks three checks, and each gap is an attack class:</p>
+  <div class="tw"><table>
+    <tr><th>Missing check</th><th>Attack</th><th>Defence</th></tr>
+    <tr><td>Origin authorisation</td><td>Prefix &amp; sub-prefix hijack</td><td>RPKI ROAs + ROV</td></tr>
+    <tr><td>Path authenticity</td><td>Forged-origin / interception</td><td>BGPsec (signed paths); ASPA</td></tr>
+    <tr><td>Propagation policy</td><td>Route leak</td><td>Prefix filters; RFC 9234 roles + OTC; ASPA</td></tr>
+  </table></div>
+  <ul>
+    <li><b>Longest-prefix match beats everything</b>: a more-specific /24 wins over a /22 everywhere it's heard — the strongest hijack (YouTube/Pakistan Telecom, 2008). An <b>exact-prefix</b> hijack only splits traffic by path preference. A <b>leak</b> keeps the right origin but the wrong direction (RFC 7908), so ROV can't catch it. <b>Interception</b> hijacks keep delivering → MITM for whole prefixes.</li>
+    <li><b>RPKI/ROV states</b>: find the VRPs covering the route; none → <b>NotFound</b>; one matching origin AS with route length ≤ maxLength → <b>Valid</b>; else <b>Invalid</b>. Common policy: drop Invalid, accept Valid + NotFound. Use <b>minimal ROAs</b> (maxLength = announced length, RFC 9319) — a loose maxLength lets a hijack look Valid.</li>
+    <li>TLS doesn't save the victim: during a hijack the attacker controls the route, so a <b>domain-validated CA</b> issues them a real certificate (MyEtherWallet 2018, KlaySwap 2022). Fix both layers: secure routing + multi-perspective certificate validation <span class="t">T6</span>.</li>
+  </ul>
+
+  <h3 id="s9-3"><span class="sn">9.3</span>Gates: firewalls and NAT</h3>
+  <ul>
+    <li>A firewall is a <b>reference monitor</b> (complete mediation, tamper-proof, verifiable) — but only for traffic that crosses it (Wi-Fi/VPN/4G bypass it). Rules are <b>first match wins</b>, so order is the policy; a rule below a broader one is <b>shadowed</b> dead code.</li>
+    <li><b>Stateless</b>: judges one packet by its header — fast, no memory, but a forged <b>ACK</b> passes the “established” rule. <b>Stateful</b>: tracks flows, admits only real replies — precise, but the state table can be <b>exhausted</b> by floods. <b>Application-aware</b> (NGFW/WAF/proxy): sees content, most expensive per flow; only sees inside TLS if it terminates it.</li>
+    <li><b>NAT is address sharing, not a security policy</b> <span class="t">T7</span>: it drops unsolicited inbound only because there's <em>no mapping</em>. It's undone by port forwards/UPnP/slipstreaming, gives no egress control, and <b>IPv6 has no NAT</b> — hosts are globally reachable, so an explicit stateful firewall is required.</li>
+  </ul>
+
+  <h3 id="s9-4"><span class="sn">9.4</span>Armies: botnets</h3>
+  <ul>
+    <li>Lifecycle: <b>recruit → enrol → command → earn → spread</b>. <b>C2</b> evolved to survive takedowns: IRC → HTTP(S) → P2P → DGA → abusing legit services. Each step removes a single point of failure; each takedown method attacks the one that's left (domain seizure vs central/DGA; sinkholing vs P2P; court-authorised uninstall; arrests).</li>
+    <li><b>Mirai</b> (2016): scanned Telnet, brute-forced <b>62 default passwords</b>, floated the Dyn outage; source release spawned a decade of variants. <b>Aisuru/Kimwolf</b> (2025–26): Mirai-descended IoT + Android-behind-NAT via residential proxies; <b>31.4 Tbps</b> record. No zero-day needed — exposed devices + factory passwords.</li>
+    <li>One attack, every layer: recruit a default-password camera → C2 over DNS/HTTPS (egress filtering) → floods + reflection (close reflectors, BCP 38) → victim link + firewall state saturate (upstream scrubbing, SYN cookies). No single control stops the chain.</li>
+  </ul>
+</section>
+
+<!-- ============ 10 ============ -->
+<section class="part" id="s10">
+  <div class="part-head"><div><span class="eyebrow">Revision sheet · all weeks</span><h2>10 · Formula &amp; mechanism sheet</h2></div>
+  <label class="done"><input type="checkbox" id="done-s10" data-sec="s10"> studied</label></div>
+
+  <h3 id="s10-1"><span class="sn">10.1</span>Formulas to write from memory</h3>
+  <div class="tw"><table>
+    <tr><th>Formula</th><th>Meaning</th><th></th></tr>
+    <tr><td><code>Adv = |Pr[b′=b] − 1/2|</code></td><td>Advantage in a security game</td><td><a class="xref" href="#s1-2">§1.2</a></td></tr>
+    <tr><td><code>C₁⊕C₂ = M₁⊕M₂</code>; <code>M₂=C₁⊕C₂⊕M₁</code></td><td>OTP/CTR nonce reuse; known-plaintext recovery</td><td><a class="xref" href="#s2-2">§2.2</a></td></tr>
+    <tr><td><code>Cᵢ=E_K(Pᵢ⊕Cᵢ₋₁)</code>, <code>C₁=E_K(P₁⊕IV)</code></td><td>CBC</td><td><a class="xref" href="#s2-2">§2.2</a></td></tr>
+    <tr><td>preimage ≈ <code>2ⁿ</code>, collision ≈ <code>2ⁿᐟ²</code></td><td>Hash work; birthday bound</td><td><a class="xref" href="#s3-1">§3.1</a></td></tr>
+    <tr><td><code>A=gᵃ, B=gᵇ, K=gᵃᵇ</code></td><td>Diffie–Hellman</td><td><a class="xref" href="#s3-2">§3.2</a></td></tr>
+    <tr><td><code>P ≈ q/2³²</code>; <code>1−(1−p)ⁿ</code></td><td>Blind DNS forgery (TXID+port); n races</td><td><a class="xref" href="#s5">§5</a></td></tr>
+    <tr><td><code>nonce = IV ⊕ seq</code></td><td>TLS 1.3 per-record nonce</td><td><a class="xref" href="#s6">§6</a></td></tr>
+    <tr><td><code>p = (1/#ports)×(W/2³²)</code>; <code>1/p</code></td><td>Blind TCP injection odds; expected guesses</td><td><a class="xref" href="#s7-2">§7.2</a></td></tr>
+    <tr><td>ACK = last byte received + 1; SYN, FIN use 1 each</td><td>TCP sequence accounting</td><td><a class="xref" href="#s7-1">§7.1</a></td></tr>
+    <tr><td><code>A = response ÷ request</code>; victim ≈ attacker × A</td><td>UDP amplification factor</td><td><a class="xref" href="#s7-4">§7.4</a></td></tr>
+    <tr><td>SYN rate ≈ backlog ÷ hold time</td><td>SYN flood to keep the table full</td><td><a class="xref" href="#s7-3">§7.3</a></td></tr>
+    <tr><td>fragment offset = byte position ÷ 8</td><td>IP fragmentation (multiple-of-8 rule)</td><td><a class="xref" href="#s9-1">§9.1</a></td></tr>
+    <tr><td>ROV: NotFound / Valid / Invalid (length ≤ maxLength &amp; origin match)</td><td>RPKI route origin validation</td><td><a class="xref" href="#s9-2">§9.2</a></td></tr>
+  </table></div>
+
+  <h3 id="s10-2"><span class="sn">10.2</span>Numbers worth knowing</h3>
+  <p class="num">AES block 128 bits · rounds 10/12/14 · SHA-256 collision ≈ 2¹²⁸ · Ethernet header 14 B, EtherType 0x0800 · IPv4 protocol 6 TCP / 17 UDP · TCP seq 32-bit (wrap 2³²) · ephemeral ports ~2¹⁴–2¹⁶ · SYN/FIN consume 1 seq each · UDP header 8 B · DNS header 12 B · TXID 16 bits · DNS 53 · DoT 853 · DoH/HTTPS 443 · RCODE 0/2/3 = NOERROR/SERVFAIL/NXDOMAIN · TLS record ≤ 2¹⁴ B, header 5 B, GCM tag 16 B, nonce 96 bits · TLS 1.3 = 1 RTT · BGP TCP 179 · fragment offset in 8-byte units · TCP flags FIN 1·SYN 2·RST 4·PSH 8·ACK 16 (hex 0x01/02/04/08/10) · ICMP type 3 code 3 = port unreachable, code 13 = admin prohibited · Mirai 62 default passwords.</p>
+
+  <h3 id="s10-3"><span class="sn">10.3</span>Mechanism → gives / does not give</h3>
+  <div class="tw"><table>
+    <tr><th>Mechanism</th><th>Gives</th><th>Does not give</th></tr>
+    <tr><td>AEAD (GCM)</td><td>Confidentiality + integrity</td><td>Safety under nonce reuse; peer auth</td></tr>
+    <tr><td>Ephemeral (EC)DHE</td><td>Forward secrecy</td><td>Authentication; help if keys leak live</td></tr>
+    <tr><td>DNSSEC</td><td>DNS origin + integrity + authenticated denial</td><td>Query privacy; compromised signer</td></tr>
+    <tr><td>Random ISN / port</td><td>Harder blind TCP injection</td><td>Anything against an on-path attacker</td></tr>
+    <tr><td>RFC 5961 RST rules</td><td>Shrinks blind-RST region W → 1</td><td>On-path exact-match RST</td></tr>
+    <tr><td>SYN cookies</td><td>Half-open table can't be exhausted</td><td>Link bandwidth / CPU protection</td></tr>
+    <tr><td>BCP 38 / uRPF</td><td>Drops spoofed sources at the edge</td><td>Which host actually sent it</td></tr>
+    <tr><td>RPKI ROV</td><td>Wrong-origin &amp; too-specific announcements</td><td>Forged paths; route leaks</td></tr>
+    <tr><td>ASPA</td><td>Many forged-path hijacks + leaks (partial deploy)</td><td>Full path proof (that's BGPsec)</td></tr>
+    <tr><td>Stateful firewall</td><td>Admits only real replies</td><td>Safety when its state table is flooded</td></tr>
+    <tr><td>NAT</td><td>Drops unmapped inbound (side effect)</td><td>A security policy; egress control; IPv6</td></tr>
+  </table></div>
+</section>
+
+<!-- ============ 11 ============ -->
+<section class="part" id="s11">
+  <div class="part-head"><div><span class="eyebrow">Self-test · answers hidden · all new</span><h2>11 · Practice questions</h2></div>
+  <label class="done"><input type="checkbox" id="done-s11" data-sec="s11"> studied</label></div>
+  <p>Fresh questions — none repeat the midterm study guide. Answer out loud or on paper first, then open the answer. Mix of recall, scenarios (<span class="wk">asset · property · attacker · root cause · fix</span>), and short numeric work.</p>
+  <div class="qtools"><button type="button" id="openAll">Show all answers</button><button type="button" id="closeAll">Hide all answers</button></div>
+
+  <h4>Foundations &amp; symmetric · Weeks 1–2</h4>
+  <details class="q"><summary>A signed firmware update is published in the clear on a public mirror. Which properties does it need, and which does it deliberately <em>not</em> need?</summary><div class="a">Needs <b>integrity</b> and <b>data-origin authentication</b> (the update came from the vendor, unmodified). It does <b>not</b> need confidentiality — it's public on purpose. Integrity does not require secrecy. <a class="xref" href="#s1-1">§1.1</a></div></details>
+  <details class="q"><summary>Classify: an attacker on the same switch records your TLS session but can't read it, then weeks later steals the server's private key. Can they read the old session?</summary><div class="a">If the suite used <b>ephemeral (EC)DHE</b>, no — forward secrecy means the session secret was erased and the long-term key only authenticated. Without FS (e.g. RSA key transport), yes. Position: on-path passive then endpoint; property: confidentiality. <a class="xref" href="#s3-2">§3.2</a></div></details>
+  <details class="q"><summary>You encrypt a 4 KB bitmap with AES-ECB and the logo is still visible. Give the property, say whether AES is broken, and name the mode property that fails.</summary><div class="a">Confidentiality fails; AES is fine. ECB is <b>deterministic</b> under a fixed key, so equal 16-byte plaintext blocks → equal ciphertext blocks (not IND-CPA). <a class="xref" href="#s2-2">§2.2</a></div></details>
+  <details class="q"><summary>Two files are sent under AES-GCM with the <em>same key and nonce</em>. State what breaks, and whether AES-GCM's integrity guarantee survives.</summary><div class="a">Confidentiality collapses (<code>C₁⊕C₂=M₁⊕M₂</code> on the CTR keystream) <em>and</em> GCM's authentication is undermined — nonce reuse can leak the GHASH authentication key, letting an attacker forge tags. Nonce uniqueness per key is mandatory, integrity included. <a class="xref" href="#s2-2">§2.2</a></div></details>
+  <details class="q"><summary>A hash is 384 bits. What is its generic collision resistance, and why isn't it 384 bits?</summary><div class="a">≈ <b>2¹⁹²</b>, by the birthday bound (<code>q ≈ 2ⁿᐟ²</code>): the attacker chooses both messages, so ~q²/2 pairs make a collision likely near <code>q ≈ √(2ⁿ)</code>. <a class="xref" href="#s3-1">§3.1</a></div></details>
+
+  <h4>Integrity, PKI &amp; sessions · Weeks 3–4</h4>
+  <details class="q"><summary>Why can Bob not use a shared-key HMAC tag to prove to a third party that Alice authorised a payment?</summary><div class="a">Bob holds the same key, so he could have produced the tag himself — a MAC gives integrity and origin <em>between the two key-holders</em> but <b>no non-repudiation</b>. A digital signature (private key only Alice holds) can. <a class="xref" href="#s3-1">§3.1</a></div></details>
+  <details class="q"><summary><span class="wk">Scenario</span> A site stores the session token in a cookie <em>without</em> the <code>Secure</code> flag; the login page is HTTPS but an image on the page loads over HTTP. Walk asset · property · attacker · root cause · fix.</summary><div class="a"><b>Asset:</b> the session token / the user's authenticated session. <b>Property:</b> confidentiality of the token → authentication of the session. <b>Attacker:</b> on-path, passive then active — the browser attaches the cookie to the plaintext HTTP image request, which the attacker reads, then replays. <b>Root cause:</b> missing <code>Secure</code> flag, so the bearer token leaks over any HTTP request to the domain. <b>Fix:</b> set <code>Secure</code> + <code>HttpOnly</code>, serve the whole site over HTTPS (HSTS), rotate the token on login. <a class="xref" href="#s4">§4</a></div></details>
+  <details class="q"><summary>A client connects with <code>verify=False</code> so it ignores certificate errors but still negotiates ECDHE. Is the traffic safe from an on-path attacker?</summary><div class="a">No. ECDHE gives a shared secret but <b>authentication</b> is what a validated certificate + CertificateVerify provide. With verification off, the attacker completes ECDHE as a MITM and reads/modifies everything — encryption to the wrong peer <span class="t">T4</span>. <a class="xref" href="#s3-2">§3.2</a> <a class="xref" href="#s6">§6</a></div></details>
+  <details class="q"><summary>In TLS 1.3 the record sequence number is never transmitted. How does deleting one record in the middle of a connection get caught?</summary><div class="a">The removed record shifts every later record's position, so each decrypts under the wrong <code>nonce = IV ⊕ seq</code> and fails its AEAD tag. Reorder, replay and deletion all break the same way. <a class="xref" href="#s6">§6</a></div></details>
+
+  <h4>DNS · Week 5</h4>
+  <details class="q"><summary>A resolver randomises TXID but always sends from UDP port 53. An off-path attacker fires 30,000 forged replies in one Kaminsky race. Roughly what is the success probability, and what single change would crush it?</summary><div class="a">Only the 16-bit TXID is unknown: <code>P ≈ 30,000 / 65,536 ≈ 0.46</code> — nearly a coin flip per race. Adding <b>source-port randomisation</b> pushes it to <code>≈ 30,000 / 2³² ≈ 7×10⁻⁶</code>. (DNSSEC removes it categorically.) <a class="xref" href="#s5">§5</a></div></details>
+  <details class="q"><summary>Why does DNSSEC return <code>SERVFAIL</code> rather than the forged record when validation fails, and does that protect an on-path attacker's victim where port randomisation would not?</summary><div class="a">A validating resolver checks the RRSIG chain to the root; a forged answer has no valid signature, so it's treated as bogus and the resolver returns <code>SERVFAIL</code> instead of serving it. Yes — it's <b>categorical</b>, independent of winning the race, so it stops an on-path attacker who can read the TXID and port, which randomisation cannot. <a class="xref" href="#s5">§5</a></div></details>
+  <details class="q"><summary>Your company turns on DoH to a public resolver for “privacy”. Why might the security team be unhappy?</summary><div class="a">DoH encrypts and reroutes DNS around on-network inspection and filtering, so the internal resolver stops seeing lookups — malware C2 and data exfil over DoH become invisible, and domain-reputation blocking is bypassed. Encryption protected the pipe, not the defender's visibility <span class="t">T6</span>. Fix: force internal resolver, block external DoH/port 53 egress, log centrally. <a class="xref" href="#s5">§5</a></div></details>
+
+  <h4>Transport · Week 7</h4>
+  <details class="q"><summary>A client's SYN uses ISN 6000, then it sends 250 data bytes. What ACK does the server send after the data, and why that number?</summary><div class="a"><b>6251.</b> The SYN consumes sequence 6000, the 250 data bytes occupy 6001–6250, and the ACK names the <em>next</em> expected byte = 6251. <a class="xref" href="#s7-1">§7.1</a></div></details>
+  <details class="q"><summary>Under RFC 5961, a connection has <code>RCV.NXT = 70000</code> and window 2,000. What does the receiver do with forged RSTs carrying sequence 70000, 71000 and 90000?</summary><div class="a">70000 → <b>reset</b> (exact match). 71000 → <b>challenge ACK</b> (in window 70000–71999, not exact). 90000 → <b>drop</b> (outside the window). This is why blind RST needs the exact next sequence number, not any in-window value. <a class="xref" href="#s7-2">§7.2</a></div></details>
+  <details class="q"><summary>A site uses TLS 1.3. Can an on-path attacker (a) end the user's connection, (b) read the user's data? Explain each.</summary><div class="a">(a) <b>Yes</b> — a forged TCP <b>RST</b> tears down the connection below TLS; availability fails and TLS never sees it. (b) <b>No</b> — the application data is AEAD-encrypted; confidentiality holds. Different layers, different properties <span class="t">T2</span>. <a class="xref" href="#s7-3">§7.3</a></div></details>
+  <details class="q"><summary>A backlog holds 2,048 half-open entries, each kept ~64 s. Roughly what SYN rate keeps it permanently full, and do SYN cookies also protect the uplink?</summary><div class="a">≈ <code>2048 ÷ 64 ≈ 32 SYN/s</code> keeps the table full. SYN cookies stop the <b>half-open table</b> exhaustion (no state until the final ACK), but they do <b>not</b> protect link bandwidth or packet-processing CPU — that needs upstream filtering. <a class="xref" href="#s7-3">§7.3</a></div></details>
+  <details class="q"><summary><span class="wk">Scenario</span> A public UDP “server status” service answers a 50-byte query with a 3,000-byte reply, and does no source validation. Give asset · property · attacker · root cause · fix, and the amplification factor.</summary><div class="a"><b>A = 3000/50 = 60×.</b> <b>Asset:</b> a third-party victim's link availability (and the service's own reputation/bandwidth). <b>Property:</b> availability. <b>Attacker:</b> off-path, spoofs the victim's source address so replies flood the victim (reflection + 60× amplification). <b>Root cause:</b> a large unauthenticated reply to a small spoofable request, with no reachability check. <b>Fix:</b> validate reachability before big replies, cap response size, authenticate, rate-limit; network-wide, BCP 38. <a class="xref" href="#s7-4">§7.4</a></div></details>
+
+  <h4>Recon &amp; scanning · Week 8</h4>
+  <details class="q"><summary>A SYN probe to port 445 gets back an ICMP type 3 code 13. What state, and what does the code tell you that plain silence would not?</summary><div class="a"><b>Filtered</b> — and code 13 (administratively prohibited) says a <b>firewall explicitly rejected</b> it by policy, whereas silence could be a drop, a loss, or a silent service. <a class="xref" href="#s8-1">§8.1</a></div></details>
+  <details class="q"><summary>Scanning 2,000 TCP ports, 0.4 s timeout, all filtered, with 40 workers and no retries — roughly how long? Why would 400 workers not help a UDP scan of closed ports?</summary><div class="a"><code>2000 × 0.4 ÷ 40 = 20 s</code>. For closed UDP ports the target emits ICMP port-unreachable at a <b>rate limit</b> (~1/s), so the bottleneck is the target, not your parallelism — more workers don't speed it up. <a class="xref" href="#s8-2">§8.2</a></div></details>
+  <details class="q"><summary>Nmap prints <code>9090/tcp open zeus-admin?</code>. How much should you trust the service name, and what confirms it?</summary><div class="a">The trailing <code>?</code> and the name are a <b>guess from the port-number table</b>, not a version match — low confidence. Confirm with a banner grab or a protocol-specific <code>-sV</code> probe that actually matches a signature. <a class="xref" href="#s8-2">§8.2</a></div></details>
+  <details class="q"><summary>From flow records, one source hits TCP 3389 on 500 hosts in two minutes with almost no completed handshakes. Name the scan shape and the two features that flagged it.</summary><div class="a"><b>Horizontal</b> scan (one port, many hosts) — an RDP sweep. Flags: high <b>distinct-host count per source</b> and a very low <b>handshake-completion ratio</b> (many SYNs, few sessions). Check the source against the authorised-scanner allowlist before acting. <a class="xref" href="#s8-2">§8.2</a></div></details>
+
+  <h4>Network layer · Week 10</h4>
+  <details class="q"><summary>Fragment a 2,400-byte datagram (20-byte header, 2,380 data) for an MTU of 1,000. Give each fragment's data bytes, offset field and MF flag.</summary><div class="a">Usable payload per fragment = 1000 − 20 = 980, but it must be a multiple of 8 → <b>976</b>. Frag 1: 976 data, offset 0, MF 1. Frag 2: 976 data, offset 122 (976÷8), MF 1. Frag 3: 2380 − 1952 = <b>428</b> data, offset 244 (1952÷8), MF 0. The multiple-of-8 rule is the trap. <a class="xref" href="#s9-1">§9.1</a></div></details>
+  <details class="q"><summary>Given ROA <code>203.0.113.0/22, maxLength 23, AS64500</code>, classify: (a) <code>203.0.113.0/24</code> from AS64500, (b) <code>203.0.113.0/22</code> from AS64511, (c) <code>198.51.100.0/24</code> from AS64500.</summary><div class="a">(a) <b>Invalid</b> — /24 exceeds maxLength 23. (b) <b>Invalid</b> — wrong origin AS. (c) <b>NotFound</b> — no ROA covers that prefix (treated as pre-RPKI, usually accepted). <a class="xref" href="#s9-2">§9.2</a></div></details>
+  <details class="q"><summary>Why can't RPKI route origin validation stop a route <em>leak</em>, and what does?</summary><div class="a">A leak keeps the <b>correct origin AS</b> — only the propagation direction is wrong — so ROV sees a Valid origin and passes it. Stopping it needs <b>customer prefix filters</b>, max-prefix limits, RFC 9234 roles + Only-to-Customer, or <b>ASPA</b> (which checks the path). <a class="xref" href="#s9-2">§9.2</a></div></details>
+  <details class="q"><summary><span class="wk">Scenario</span> During a 2-hour BGP hijack of a wallet site's prefix, users got a <em>valid</em> TLS certificate for the real domain and lost funds. Give asset · property · attacker · root cause · fix.</summary><div class="a"><b>Asset:</b> users' traffic to the real domain (and their funds). <b>Property:</b> authentication of the endpoint / integrity of routing. <b>Attacker:</b> announces a more-specific prefix (on-path by hijack), then obtains a domain-validated cert because they control the route the CA probes. <b>Root cause:</b> BGP has no origin/path authentication, and DV certificate issuance trusts network reachability. <b>Fix:</b> minimal ROAs + ROV at providers, ASPA, and <b>multi-perspective certificate validation</b> + monitoring. One layer can't fix it <span class="t">T6</span>. <a class="xref" href="#s9-2">§9.2</a></div></details>
+  <details class="q"><summary>Give one concrete reason NAT is not a firewall, and one thing that changes with IPv6.</summary><div class="a">NAT only drops inbound packets that have <b>no mapping</b> — it gives no egress control and is punched open by port forwards / UPnP / slipstreaming, so it's address sharing, not policy. <b>IPv6</b> has no NAT: hosts are globally addressable, so you must deploy an explicit stateful firewall. <a class="xref" href="#s9-3">§9.3</a></div></details>
+  <details class="q"><summary>A stateless filter allows “established” inbound (ACK set). How does an attacker abuse that, and what does a stateful firewall do differently?</summary><div class="a">A forged packet with the <b>ACK flag set</b> matches the “established” rule even though no connection exists (ACK scan), so it passes and the host's RST reveals the address is live/unfiltered. A <b>stateful</b> firewall checks the packet against its <b>flow table</b> (addresses, ports, sequence window) and drops replies with no matching flow. <a class="xref" href="#s9-3">§9.3</a></div></details>
+  <details class="q"><summary>Mirai needed no zero-day. In one or two sentences, how did it recruit, and name the single control that would have blocked recruitment of most devices.</summary><div class="a">It scanned for exposed <b>Telnet</b> and brute-forced <b>62 default username/password pairs</b>. Changing factory passwords (and not exposing Telnet) blocks it — device hygiene, since there was no software flaw to patch. <a class="xref" href="#s9-4">§9.4</a></div></details>
+
+  <h4>Cross-topic synthesis</h4>
+  <details class="q"><summary>Name three separate layers at which an attacker can stop a user reaching their bank, and the property each one attacks.</summary><div class="a"><b>Transport:</b> forged TCP RST / SYN flood → availability (<a class="xref" href="#s7-3">§7.3</a>). <b>Network:</b> BGP hijack or blackhole, ICMP abuse, UDP-amplification DDoS → availability or integrity of routing (<a class="xref" href="#s9">§9</a>). <b>Naming:</b> DNS cache poisoning → integrity/authentication of naming (<a class="xref" href="#s5">§5</a>). TLS protects the channel but none of these. <span class="t">T6</span></div></details>
+  <details class="q"><summary>“Something hard to guess” appears as a weak defence in at least three weeks. Give the value, and why entropy alone is not authentication, in each.</summary><div class="a"><b>W5 DNS TXID+port:</b> a 32-bit guess, still a probability shield an on-path attacker bypasses. <b>W7 TCP sequence/ISN:</b> observable on-path, only raises off-path cost. <b>W4 session token:</b> a bearer secret — unguessable but still just possession. Entropy raises the cost of <em>guessing</em>; only a key/signature proves <em>identity</em> <span class="t">T7</span>.</div></details>
+  <details class="q"><summary>Fill in the blanks: AES block = <span class="blank"></span> bits; TLS 1.3 handshake = <span class="blank"></span> RTT; DNS TXID = <span class="blank"></span> bits; fragment offset is counted in units of <span class="blank"></span> bytes; a more-specific BGP prefix beats a shorter one by <span class="blank"></span> match.</summary><div class="a">128 · 1 · 16 · 8 · longest-prefix. <a class="xref" href="#s10-2">§10.2</a></div></details>
+</section>
+
+<footer style="margin-top:48px;padding-top:14px;border-top:1px solid var(--line);color:var(--muted);font-size:13px">
+  Built from the CSE425 decks: Weeks 1–6 (crypto, revised from the midterm guide) plus Week 7 TCP/UDP security, Week 8 reconnaissance &amp; scanning, and Week 10 network-layer security. All §11 questions are new.
+</footer>
+</main>
+</div>
+
+<script>
+(function(){
+  var store={get:function(k){try{return localStorage.getItem(k)}catch(e){return null}},set:function(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+  var boxes=document.querySelectorAll('input[data-sec]');
+  function mark(id,on){var a=document.querySelector('#tocList a[href="#'+id+'"]');if(a)a.classList.toggle('studied',on)}
+  boxes.forEach(function(b){
+    var id=b.getAttribute('data-sec'); var on=store.get('cse425-final-'+id)==='1';
+    b.checked=on; mark(id,on);
+    b.addEventListener('change',function(){store.set('cse425-final-'+id,b.checked?'1':'0');mark(id,b.checked)});
+  });
+  document.getElementById('openAll').addEventListener('click',function(){document.querySelectorAll('details.q').forEach(function(d){d.open=true})});
+  document.getElementById('closeAll').addEventListener('click',function(){document.querySelectorAll('details.q').forEach(function(d){d.open=false})});
+  var links=document.querySelectorAll('#tocList a');
+  if('IntersectionObserver' in window){
+    var parts=document.querySelectorAll('section.part');
+    var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){links.forEach(function(l){l.classList.toggle('on',l.getAttribute('href')==='#'+e.target.id)})}})},{rootMargin:'-20% 0px -70% 0px'});
+    parts.forEach(function(p){io.observe(p)});
+  }
+})();
+</script>
+</body></html>
