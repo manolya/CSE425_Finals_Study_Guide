@@ -428,9 +428,21 @@ button:hover{border-color:var(--accent)}
 
   <h3 id="s9-4"><span class="sn">9.4</span>Armies: botnets</h3>
   <ul>
-    <li>Lifecycle: <b>recruit → enrol → command → earn → spread</b>. <b>C2</b> evolved to survive takedowns: IRC → HTTP(S) → P2P → DGA → abusing legit services. Each step removes a single point of failure; each takedown method attacks the one that's left (domain seizure vs central/DGA; sinkholing vs P2P; court-authorised uninstall; arrests).</li>
-    <li><b>Mirai</b> (2016): scanned Telnet, brute-forced <b>62 default passwords</b>, floated the Dyn outage; source release spawned a decade of variants. <b>Aisuru/Kimwolf</b> (2025–26): Mirai-descended IoT + Android-behind-NAT via residential proxies; <b>31.4 Tbps</b> record. No zero-day needed — exposed devices + factory passwords.</li>
-    <li>One attack, every layer: recruit a default-password camera → C2 over DNS/HTTPS (egress filtering) → floods + reflection (close reflectors, BCP 38) → victim link + firewall state saturate (upstream scrubbing, SYN cookies). No single control stops the chain.</li>
+    <li>A crowd of hacked devices obeying one controller (botmaster → C2 → bots → paying customers). Lifecycle: <b>recruit → enrol → command → earn → spread</b>. Earns via DDoS-for-hire, residential proxies, fraud, spam, mining, and selling ransomware access.</li>
+  </ul>
+  <div class="tw"><table>
+    <tr><th>C2 design</th><th>Example</th><th>Weakness</th></tr>
+    <tr><td>Central IRC / HTTP(S)</td><td>Zeus, Mirai</td><td>one server; domains/IPs seized</td></tr>
+    <tr><td>Peer-to-peer</td><td>Storm, Gameover Zeus, Sality</td><td>peers sinkholed / poisoned</td></tr>
+    <tr><td>Domain generation (DGA)</td><td>Conficker (50k names/day)</td><td>algorithm reversible — block ahead</td></tr>
+    <tr><td>Fast-flux / abusing legit services</td><td>phishing kits, cloud, Tor</td><td>provider can suspend accounts</td></tr>
+  </table></div>
+  <p class="key">Every C2 step removes a single point of failure; each takedown attacks the one left. P2P removed the server, DGAs the fixed domain, IoT the antivirus and patching.</p>
+  <ul>
+    <li><b>Mirai (2016):</b> scanned <b>Telnet (23/2323)</b> with ISN = target address (stateless — the Week 8 trick), brute-forced <b>62 factory passwords</b>, ran from memory and killed rivals. Floods (UDP/SYN/ACK/GRE/DNS/HTTP) hit ~620 Gbps, ~1 Tbps and the <b>Dyn outage (21 Oct 2016)</b>; its source release bred Satori, Okiru, RapperBot, Aisuru. No zero-day — just exposed Telnet + defaults.</li>
+    <li><b>2024–26:</b> cheap never-patched home gear, used as proxies as often as floods — KV-botnet / Raptor Train (espionage routers), and <b>Aisuru/Kimwolf</b> (Mirai-descended, 3M+ devices, <b>31.4 Tbps</b> record, C2 disrupted Mar 2026).</li>
+    <li><b>Takedowns:</b> seize C2, pre-register DGA domains, sinkhole P2P, court-authorised uninstall (Emotet, Qakbot), arrest operators, fix the supply chain. They buy time — <b>patching, credentials and egress filters remove the recruits</b>.</li>
+    <li>One attack, every layer: default-password camera → C2 over DNS/HTTPS (egress filtering) → floods + reflection (close reflectors, BCP 38) → link + firewall-state saturation (scrubbing, SYN cookies). A parallel path <em>steals</em> instead (BGP-hijack → cert → malicious code). No single control stops the chain <span class="t">T9</span>.</li>
   </ul>
 </section>
 
@@ -720,6 +732,8 @@ button:hover{border-color:var(--accent)}
   <details class="q"><summary>18. Trace a botnet's lifecycle and the C2 evolution that resists takedowns.</summary><div class="a">Recruit → enrol → command → earn → spread. C2: central IRC → HTTP(S) polling → peer-to-peer → domain-generation algorithms → abusing legit services. Each step removes a single point of failure; takedowns target the one that remains. <a class="xref" href="#s9-4">§9.4</a></div></details>
   <details class="q"><summary>19. Mirai needed no zero-day. How did it recruit, and what single control blocks most recruitment?</summary><div class="a">It scanned exposed <b>Telnet</b> and brute-forced <b>62 default username/password pairs</b>. Changing factory passwords (and not exposing Telnet) blocks it — device hygiene, since there's no flaw to patch. <a class="xref" href="#s9-4">§9.4</a></div></details>
   <details class="q"><summary>20. <span class="wk">Scenario</span> A default-password camera behind home NAT is recruited via a residential proxy and joins a DDoS. Map the chain to one control at each layer.</summary><div class="a">Recruit (default password, Telnet) → device hygiene / isolate IoT. Command (C2 over DNS/HTTPS) → egress filtering, DNS via resolver only, C2 blocklists. Launch (UDP floods + spoofed reflection) → close open reflectors. Transit (no BCP 38) → anti-spoofing/uRPF at every edge. Impact (link + firewall state saturate) → upstream scrubbing, RTBH/Flowspec, SYN cookies. No single control stops the chain. <a class="xref" href="#s9-4">§9.4</a></div></details>
+  <details class="q"><summary>21. Why did botnet C2 move from a central server to P2P and then to a DGA — what does each step deny the defender?</summary><div class="a">Each removes the previous single point of failure: a central server can be seized, so P2P removes the server; peers can be sinkholed, so a DGA removes the fixed rendezvous (defenders must reverse the algorithm and pre-register names ahead). Abusing legit services then hides C2 in traffic that can't be blocked wholesale. <a class="xref" href="#s9-4">§9.4</a></div></details>
+  <details class="q"><summary>22. Match the takedown to the C2 it beats — seizure, sinkholing, DGA pre-registration, court-authorised uninstall — and say why botnets come back.</summary><div class="a">Domain/server seizure → central &amp; HTTP(S) C2; sinkholing (inject peers) → P2P; predict + pre-register names → DGA; use the botnet's own C2 to remove the bot → persistent loaders (Emotet, Qakbot). They return because unpatched, default-credential devices are re-recruited within minutes — takedowns buy time; hygiene and egress filtering remove the recruits. <a class="xref" href="#s9-4">§9.4</a></div></details>
 </section>
 
 <footer style="margin-top:48px;padding-top:14px;border-top:1px solid var(--line);color:var(--muted);font-size:13px">
